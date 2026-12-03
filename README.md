@@ -12,7 +12,7 @@ A free, 100% static, offline-ready creative studio workspace featuring **76 crea
   - **JPG & Vector Studio Pro v2** (`#t=jpgvector2`): 54 abstract & glow styles, 300 DPI JPG/PNG (15–65 MP), zero-mask SVG/EPS, and Adobe Stock metadata batch ZIP export.
 - **Iframe Tool Isolation**: Each tool opens in an isolated sandboxed iframe container, keeping all original controls, shortcuts, themes, and render pipelines intact.
 - **PWA & Offline Ready**: Includes `manifest.webmanifest`, `sw.js` (`studio-pro-eco-v2.0.0`), vector `favicon.svg`, and PNG/maskable app icons.
-- **Zero Backend Required**: All preferences (favorites, recent tools, theme, custom canvas snapshots) stay in browser `localStorage`.
+- **Zero Backend Required**: All preferences (favorites, recent tools, theme) stay in browser `localStorage`.
 
 ## Folder Structure
 
