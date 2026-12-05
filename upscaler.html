@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sakib AI Upscayler — Fast & Mobile-Safe</title>
+<style>
+:root{
+  --bg:#F5F7F2;
+  --card:#FFFFFF;
+  --sage:#E7EFE5;
+  --border:#DDE6DC;
+  --border2:#B8CDB8;
+  --text:#26352D;
+  --muted:#718078;
+  --primary:#285C45;
+  --forest:#163D30;
+  --accent:#75A889;
+  --shadow:0 6px 18px -6px rgba(22,61,48,.10);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+html.dark{
+  --bg:#0B1913;
+  --card:#11241C;
+  --sage:#173126;
+  --border:#224234;
+  --border2:#33614D;
+  --text:#ECF4EE;
+  --muted:#98B3A4;
+  --primary:#3C8C68;
+  --forest:#75A889;
+  --accent:#75A889;
+  --shadow:0 8px 22px -8px rgba(0,0,0,.45);
+}
+html.glass body{
+  background:
+    radial-gradient(600px 480px at 72% -8%,rgba(117,214,174,.45),transparent 62%),
+    radial-gradient(520px 460px at 100% 82%,rgba(86,196,214,.35),transparent 60%),
+    #E6EFE6;
+}
+html.dark.glass body{
+  background:
+    radial-gradient(600px 480px at 72% -8%,rgba(60,140,104,.28),transparent 62%),
+    #081510;
+}
+html.glass .topbar,
+html.glass .panel,
+html.glass .stage-card,
+html.glass .step-card{
+  background:rgba(255,255,255,.68);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+  border-color:rgba(255,255,255,.8);
+}
+html.dark.glass .topbar,
+html.dark.glass .panel,
+html.dark.glass .stage-card,
+html.dark.glass .step-card{
+  background:rgba(16,34,26,.74);
+  border-color:rgba(117,168,137,.28);
+}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--text);font:14px/1.45 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;transition:transform .16s var(--ease),background .16s,border-color .16s,box-shadow .16s}
+button:active:not(:disabled){transform:scale(.97)}
+
+.wrap{max-width:1240px;margin:0 auto;padding:12px 14px 26px;display:flex;flex-direction:column;gap:12px;animation:rise .24s var(--ease) both}
+
+/* Top Bar */
+.topbar{
+  background:var(--card);border:1px solid var(--border);border-radius:15px;
+  padding:10px 14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  box-shadow:var(--shadow);
+}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--bg);border:1px solid var(--border);display:grid;place-items:center;flex:none}
+.brand h1{margin:0;font-size:16px;font-weight:800;letter-spacing:-.02em;color:var(--forest)}
+html.dark .brand h1{color:#FFFFFF}
+.brand p{margin:1px 0 0;font-size:11.5px;color:var(--muted)}
+.top-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+
+.tabs{display:flex;background:var(--sage);padding:3px;border-radius:10px;border:1px solid var(--border);gap:3px}
+.tab{border:0;background:transparent;padding:7px 12px;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--text);opacity:.8}
+.tab:hover{opacity:1}
+.tab.on{background:var(--primary);color:#fff;opacity:1}
+.ico-btn{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700}
+.ico-btn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.ico-btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Grid */
+.grid{display:grid;grid-template-columns:336px minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:1fr}}
+
+.panel{
+  background:var(--card);border:1px solid var(--border);border-radius:15px;padding:14px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;
+}
+.sec-title{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+
+.mode-sw{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--sage);padding:4px;border-radius:10px;border:1px solid var(--border)}
+.mode-btn{border:0;background:transparent;padding:7px 8px;border-radius:8px;font-size:12px;font-weight:700;color:var(--text);opacity:.8}
+.mode-btn.on{background:var(--primary);color:#fff;opacity:1}
+
+.drop{
+  border:2px dashed var(--border2);border-radius:13px;background:var(--sage);
+  padding:16px 12px;text-align:center;cursor:pointer;transition:border-color .16s,background .16s;
+}
+.drop:hover,.drop.drag{border-color:var(--primary);background:rgba(117,168,137,.22)}
+.drop strong{display:block;font-size:13px;color:var(--forest);margin-top:3px}
+html.dark .drop strong{color:#fff}
+.drop small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+
+/* Animated Website-Style Dropdown */
+.eco-dd{position:relative;width:100%}
+.eco-dd-btn{
+  width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);
+  background:var(--bg);color:var(--text);font-size:12.5px;font-weight:700;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;
+}
+.eco-dd.open .eco-dd-btn{border-color:var(--primary);box-shadow:0 0 0 3px rgba(40,92,69,.14)}
+.eco-dd-caret{display:inline-block;font-size:12px;transition:transform .22s var(--spring);color:var(--muted)}
+.eco-dd.open .eco-dd-caret{transform:rotate(180deg);color:var(--primary)}
+.eco-dd-menu{
+  position:absolute;left:0;right:0;top:calc(100% + 5px);z-index:60;
+  background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:5px;
+  box-shadow:0 14px 32px -8px rgba(15,38,28,.24);display:none;transform-origin:top center;
+}
+.eco-dd.open .eco-dd-menu{display:block;animation:popIn .2s var(--spring) both}
+.eco-dd-opt{
+  width:100%;border:0;background:transparent;padding:8px 10px;border-radius:8px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;
+  font-size:12.5px;font-weight:600;color:var(--text);
+}
+.eco-dd-opt:hover{background:var(--sage);transform:translateX(2px)}
+.eco-dd-opt.on{background:rgba(40,92,69,.12);color:var(--primary);font-weight:800}
+html.dark .eco-dd-opt.on{background:rgba(117,168,137,.2);color:#A8DEC0}
+.eco-dd-sub{display:block;font-size:10.5px;font-weight:500;color:var(--muted);margin-top:1px}
+
+.pills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pill{border:1px solid var(--border);background:var(--bg);border-radius:9px;padding:7px 5px;font-size:12px;font-weight:700;text-align:center}
+.pill.on{background:var(--primary);border-color:var(--primary);color:#fff}
+
+.chk{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--primary)}
+
+.btn-primary{
+  width:100%;border:0;border-radius:11px;padding:11px 14px;font-size:13.5px;font-weight:800;
+  background:linear-gradient(135deg,#163D30,#285C45);color:#fff;
+  box-shadow:0 6px 16px -4px rgba(22,61,48,.35);display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-sec{
+  width:100%;border:1px solid var(--border2);border-radius:11px;padding:9px 12px;font-size:12.5px;font-weight:700;
+  background:var(--sage);color:var(--forest);display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;
+}
+html.dark .btn-sec{color:#E7EFE5}
+.btn-sec:disabled{opacity:.45;cursor:not-allowed}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* Colab Tip Callout inside Studio */
+.colab-callout{
+  padding:9px 11px;border-radius:10px;background:var(--sage);border:1px solid var(--border);
+  font-size:11.5px;color:var(--text);display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.colab-callout button{border:0;background:var(--primary);color:#fff;padding:5px 10px;border-radius:7px;font-size:11px;font-weight:700;white-space:nowrap}
+
+/* Stage */
+.stage-card{
+  background:var(--card);border:1px solid var(--border);border-radius:15px;padding:12px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;min-height:430px;
+}
+.stage-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.stats{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.badge{background:var(--sage);border:1px solid var(--border);color:var(--forest);border-radius:999px;padding:4px 9px;font-size:11.5px;font-weight:700}
+html.dark .badge{color:#E7EFE5}
+.badge.ok{background:var(--primary);border-color:var(--primary);color:#fff}
+
+.compare-box{
+  position:relative;width:100%;height:400px;border-radius:12px;overflow:hidden;
+  border:1px solid var(--border);background:repeating-conic-gradient(rgba(117,168,137,.12) 0% 25%, transparent 0% 50%) 50% / 20px 20px;
+  display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:none;
+}
+@media(max-width:600px){.compare-box{height:300px}}
+.empty-state{text-align:center;padding:20px;color:var(--muted);max-width:340px}
+.empty-state b{display:block;font-size:14.5px;color:var(--text);margin:6px 0 4px}
+
+.cmp-wrap{position:relative;width:100%;height:100%;display:none;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;cursor:ew-resize}
+.cmp-wrap.on{display:block}
+.cmp-img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;
+  transform-origin:center center;transition:transform .2s var(--ease);
+}
+.cmp-wrap.zoom2 .cmp-img{transform:scale(2)}
+.cmp-wrap.zoom3 .cmp-img{transform:scale(3)}
+#imgBefore{clip-path:inset(0 50% 0 0)}
+
+.cmp-divider{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);z-index:5;pointer-events:none}
+.cmp-handle{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:34px;height:34px;border-radius:50%;background:var(--primary);border:2px solid #fff;
+  color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.3);pointer-events:none;
+}
+.cmp-lbl{position:absolute;top:10px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(11,31,23,.8);color:#fff;z-index:4;pointer-events:none}
+.cmp-lbl.l{left:10px}.cmp-lbl.r{right:10px;background:rgba(40,92,69,.92)}
+
+.queue{display:none;gap:8px;overflow-x:auto;padding-bottom:4px}
+.queue.on{display:flex}
+.q-item{flex:none;width:144px;border:1px solid var(--border);border-radius:10px;padding:6px;background:var(--bg);cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.q-item.on{border-color:var(--primary);box-shadow:0 0 0 2px rgba(40,92,69,.22)}
+.q-thumb{width:100%;height:62px;object-fit:cover;border-radius:6px;background:var(--sage);pointer-events:none}
+.q-name{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q-meta{font-size:10px;color:var(--muted);display:flex;justify-content:space-between}
+
+/* Colab View */
+.colab-view{display:none;flex-direction:column;gap:12px}
+.colab-view.on{display:flex;animation:rise .22s var(--ease) both}
+.studio-view.hide{display:none}
+.hero-colab{
+  border-radius:15px;padding:20px;color:#fff;
+  background:linear-gradient(135deg,#0B1F17 0%,#163D30 55%,#285C45 100%);
+  border:1px solid rgba(117,168,137,.45);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;
+}
+.hero-colab h2{margin:0 0 5px;font-size:19px;font-weight:800}
+.hero-colab p{margin:0;color:#CFE2D4;font-size:13px;max-width:600px}
+.colab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.step-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:14px;display:flex;flex-direction:column;gap:7px;box-shadow:var(--shadow)}
+.step-num{width:28px;height:28px;border-radius:8px;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.step-card h3{margin:0;font-size:14px;color:var(--forest)}
+html.dark .step-card h3{color:#fff}
+.step-card p{margin:0;font-size:12px;color:var(--muted)}
+input[type="url"]{width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12.5px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="26" height="26" fill="none">
+          <path d="M90 38C85 22 69 14 52 16C34 18 23 30 25 45C27 59 39 65 57 68C72 71 78 75 76 83C74 91 63 95 50 93C40 91 33 88 28 84C35 98 51 107 69 104C87 101 99 88 97 73C95 59 83 54 64 50C50 47 44 43 46 36C48 29 58 26 70 28C79 30 85 33 90 38Z" fill="#285C45"/>
+          <path d="M58 52L71 59.5L58 67V52Z" fill="#75A889"/>
+          <path d="M90 37C90 21 99 10 113 9C112 23 103 35 90 37Z" fill="#163D30"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Sakib AI Upscayler</h1>
+        <p>Zero-Hang Mobile Studio + Free Google Colab Real-ESRGAN GPU</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="tabs">
+        <button type="button" class="tab on" id="tabStudio">⚡ Fast Studio</button>
+        <button type="button" class="tab" id="tabColab">🚀 Real AI (Colab GPU)</button>
+      </div>
+      <button type="button" class="ico-btn" id="btnGlass" title="Glass UI">🔮 Glass</button>
+      <button type="button" class="ico-btn" id="btnTheme" title="Dark / Light">🌙 Theme</button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: ZERO-HANG MOBILE-SAFE STUDIO -->
+  <div class="studio-view" id="studioView">
+    <div class="grid">
+      <aside class="panel">
+        <div>
+          <p class="sec-title">1. Mode (Single or Batch)</p>
+          <div class="mode-sw">
+            <button type="button" class="mode-btn on" id="modeSingle">🖼️ Single Image</button>
+            <button type="button" class="mode-btn" id="modeBatch">📚 Batch (Multiple)</button>
+          </div>
+        </div>
+
+        <div class="drop" id="dropZone">
+          <div style="font-size:22px">🖼️</div>
+          <strong id="dropTitle">Click or Drop 1 Image</strong>
+          <small id="dropSub">JPG, PNG, WebP • Super fast, zero hang on mobile</small>
+          <input type="file" id="fileInput" accept="image/*" hidden>
+        </div>
+
+        <div>
+          <p class="sec-title">2. Enhancement Mode</p>
+          <div class="eco-dd" id="ddEnhance">
+            <button type="button" class="eco-dd-btn">
+              <span class="eco-dd-lbl">📸 Photo Crisp HD (Balanced)</span>
+              <span class="eco-dd-caret">⌄</span>
+            </button>
+            <div class="eco-dd-menu">
+              <button type="button" class="eco-dd-opt on" data-val="photo">
+                <div><span>📸 Photo Crisp HD (Balanced)</span><span class="eco-dd-sub">Clean edge detail + natural contrast</span></div>
+                <span>✓</span>
+              </button>
+              <button type="button" class="eco-dd-opt" data-val="vector">
+                <div><span>🎨 Illustration / Art Ultra Sharp</span><span class="eco-dd-sub">Extra crisp lines for graphics & vectors</span></div>
+                <span></span>
+              </button>
+              <button type="button" class="eco-dd-opt" data-val="soft">
+                <div><span>🌿 Smooth & Natural</span><span class="eco-dd-sub">Denoise compression blocks gently</span></div>
+                <span></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <p class="sec-title">3. Upscale Size</p>
+          <div class="pills" id="scalePills">
+            <button type="button" class="pill" data-mode="scale" data-val="2">2× HD</button>
+            <button type="button" class="pill on" data-mode="scale" data-val="3">3× Ultra</button>
+            <button type="button" class="pill" data-mode="scale" data-val="4">4× Max</button>
+            <button type="button" class="pill" data-mode="mp" data-val="15">15 MP</button>
+            <button type="button" class="pill" data-mode="mp" data-val="25">25 MP</button>
+            <button type="button" class="pill" data-mode="mp" data-val="45">45 MP</button>
+          </div>
+        </div>
+
+        <div>
+          <p class="sec-title">4. Export Format & 300 DPI</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+            <div class="eco-dd" id="ddFmt">
+              <button type="button" class="eco-dd-btn">
+                <span class="eco-dd-lbl">JPG (Best)</span>
+                <span class="eco-dd-caret">⌄</span>
+              </button>
+              <div class="eco-dd-menu">
+                <button type="button" class="eco-dd-opt on" data-val="jpg"><span>JPG (Best)</span><span>✓</span></button>
+                <button type="button" class="eco-dd-opt" data-val="png"><span>PNG (Lossless)</span><span></span></button>
+                <button type="button" class="eco-dd-opt" data-val="webp"><span>WebP</span><span></span></button>
+              </div>
+            </div>
+            <div class="eco-dd" id="ddQual">
+              <button type="button" class="eco-dd-btn">
+                <span class="eco-dd-lbl">Quality 95%</span>
+                <span class="eco-dd-caret">⌄</span>
+              </button>
+              <div class="eco-dd-menu">
+                <button type="button" class="eco-dd-opt on" data-val="0.95"><span>Quality 95%</span><span>✓</span></button>
+                <button type="button" class="eco-dd-opt" data-val="0.90"><span>Quality 90%</span><span></span></button>
+                <button type="button" class="eco-dd-opt" data-val="1.00"><span>Quality 100%</span><span></span></button>
+              </div>
+            </div>
+          </div>
+          <label class="chk">
+            <input type="checkbox" id="chk300" checked>
+            <span>300 DPI Print & Microstock Ready</span>
+          </label>
+        </div>
+
+        <button type="button" class="btn-primary" id="btnRun" disabled>
+          <span>⚡ Upscale Now</span>
+        </button>
+
+        <div id="singleActions">
+          <button type="button" class="btn-sec" id="btnDlSingle" disabled>⬇️ Save Upscaled Image</button>
+        </div>
+        <div class="btn-row" id="batchActions" style="display:none">
+          <button type="button" class="btn-sec" id="btnDlOne" disabled>⬇️ Save Selected</button>
+          <button type="button" class="btn-sec" id="btnDlZip" disabled>📦 Save All ZIP</button>
+        </div>
+
+        <div class="colab-callout">
+          <span>Want heavy <b>Real-ESRGAN AI</b> on free GPU?</span>
+          <button type="button" id="btnGoColab">Open Colab →</button>
+        </div>
+      </aside>
+
+      <section class="stage-card">
+        <div class="stage-head">
+          <div class="stats" id="statsBar">
+            <span class="badge">Ready • Instant Mobile-Safe Engine</span>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            <button type="button" class="ico-btn" id="btnZoom" disabled>🔍 Zoom (1×)</button>
+            <button type="button" class="ico-btn" id="btnClear" disabled>🗑️ Clear</button>
+          </div>
+        </div>
+
+        <div class="compare-box" id="compareBox">
+          <div class="empty-state" id="emptyState">
+            <div style="font-size:34px">🌿</div>
+            <b>Fast, Zero-Hang Studio Upscaler</b>
+            <span>Uploads and enhances images in under 1 second inside a background worker—safe for mobile &amp; desktop. For heavy Real-ESRGAN AI restoration, switch to the <b>Real AI (Colab GPU)</b> tab.</span>
+          </div>
+          <div class="cmp-wrap" id="cmpWrap">
+            <img class="cmp-img" id="imgAfter" alt="Upscaled" draggable="false">
+            <img class="cmp-img" id="imgBefore" alt="Original" draggable="false">
+            <div class="cmp-divider" id="cmpDivider"><div class="cmp-handle">↔</div></div>
+            <span class="cmp-lbl l">Before</span>
+            <span class="cmp-lbl r">After</span>
+          </div>
+        </div>
+
+        <div class="queue" id="queueList"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- VIEW 2: GOOGLE COLAB REAL-ESRGAN GPU -->
+  <div class="colab-view" id="colabView">
+    <div class="hero-colab">
+      <div>
+        <h2>🚀 Real AI Upscaler — Google Colab Free GPU (Zero Phone Lag!)</h2>
+        <p>আসল <b>Real-ESRGAN Neural AI</b> দিয়ে ছবি আপস্কেল করতে Google Colab ব্যবহার করুন—সব ভারী কাজ Google-এর ফ্রি T4 GPU সার্ভারে হবে, আপনার মোবাইল বা পিসি একদম হ্যাং হবে না!</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn-primary" id="btnOpenColab" style="width:auto;padding:11px 20px;text-decoration:none;border:1px solid #75A889" href="https://colab.research.google.com/github/hussainshakib629-source/My-Studio-2.O/blob/main/Sakib_AI_Upscayler.ipynb" target="_blank" rel="noopener">🚀 1-Click Open Readymade Colab AI</a>
+        <a class="btn-sec" style="width:auto;padding:11px 16px" href="Sakib_AI_Upscayler.ipynb" download="Sakib_AI_Upscayler.ipynb">⬇️ Download .ipynb Backup</a>
+      </div>
+    </div>
+
+    <div class="colab-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h3>1-Click Open Colab</h3>
+        <p>উপরের <b>🚀 1-Click Open Readymade Colab AI</b> বাটনে ক্লিক করুন—সরাসরি আপনার <code>Sakib_AI_Upscayler.ipynb</code> গুগল কোল্যাবে খুলে যাবে!</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h3>Model &amp; Scale বেছে নিন</h3>
+        <p><code>RealESRGAN_x4plus</code> (সেরা কোয়ালিটি) বা <code>realesr-general-x4v3</code> (ফাস্ট) এবং Scale <b>2 / 3 / 4</b> সিলেক্ট করুন।</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h3>Play (▶) চাপুন ও ছবি দিন</h3>
+        <p>বাম পাশের <b>▶</b> বাটনে ক্লিক করুন—<b>Choose Files</b> এলে ছবি বা <code>.zip</code> দিলেই ফ্রি T4 GPU-তে 300 DPI আপস্কেল হয়ে ডাউনলোড হবে!</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <p class="sec-title">Shortcut: আপনার Colab লিংক সেভ রাখুন (ঐচ্ছিক)</p>
+      <small style="color:var(--muted);display:block">প্রথমবার Google Colab-এ খোলার পর ব্রাউজারের উপরের URL লিংকটি এখানে সেভ রাখলে পরেরবার ১ ক্লিকেই ওপেন হবে।</small>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input type="url" id="colabUrlInput" style="flex:1;min-width:220px" placeholder="https://colab.research.google.com/drive/... (ঐচ্ছিক)">
+        <button type="button" class="btn-primary" style="width:auto;padding:9px 18px" id="btnSaveColab">🚀 Save &amp; Open</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+/* 1. Theme & Optional Glass UI */
+const savedTheme = localStorage.getItem("sakib_upscaler_theme");
+if (savedTheme === "dark") document.documentElement.classList.add("dark");
+$("#btnTheme").onclick = () => {
+  const isDark = document.documentElement.classList.toggle("dark");
+  localStorage.setItem("sakib_upscaler_theme", isDark ? "dark" : "light");
+};
+
+let glassOn = localStorage.getItem("sakib_upscaler_glass") === "1";
+function syncGlassUI() {
+  document.documentElement.classList.toggle("glass", glassOn);
+  $("#btnGlass").classList.toggle("on", glassOn);
+  $("#btnGlass").textContent = glassOn ? "🔮 Glass On" : "🔮 Glass";
+}
+syncGlassUI();
+$("#btnGlass").onclick = () => {
+  glassOn = !glassOn;
+  localStorage.setItem("sakib_upscaler_glass", glassOn ? "1" : "0");
+  syncGlassUI();
+};
+
+/* 2. Tabs */
+function showColabTab() {
+  $("#tabColab").classList.add("on"); $("#tabStudio").classList.remove("on");
+  $("#studioView").classList.add("hide"); $("#colabView").classList.add("on");
+}
+$("#tabStudio").onclick = () => {
+  $("#tabStudio").classList.add("on"); $("#tabColab").classList.remove("on");
+  $("#studioView").classList.remove("hide"); $("#colabView").classList.remove("on");
+};
+$("#tabColab").onclick = showColabTab;
+$("#btnGoColab").onclick = showColabTab;
+
+/* 3. Readymade Colab Link + Custom Override */
+const DEFAULT_COLAB_URL = "https://colab.research.google.com/github/hussainshakib629-source/My-Studio-2.O/blob/main/Sakib_AI_Upscayler.ipynb";
+const savedColab = localStorage.getItem("sakib_colab_url") || "";
+if (savedColab) {
+  $("#colabUrlInput").value = savedColab;
+  $("#btnOpenColab").href = savedColab;
+  $("#btnOpenColab").textContent = "🚀 Launch My Saved Colab AI";
+} else {
+  let targetColab = DEFAULT_COLAB_URL;
+  if (/\.github\.io$/i.test(location.hostname)) {
+    const ghUser = location.hostname.split(".")[0];
+    const ghRepo = location.pathname.split("/").filter(Boolean)[0];
+    if (ghUser && ghRepo) targetColab = `https://colab.research.google.com/github/${ghUser}/${ghRepo}/blob/main/Sakib_AI_Upscayler.ipynb`;
+  }
+  $("#colabUrlInput").value = targetColab;
+  $("#btnOpenColab").href = targetColab;
+}
+$("#btnSaveColab").onclick = () => {
+  const url = $("#colabUrlInput").value.trim();
+  if (!/^https?:\/\//i.test(url)) return alert("Please paste a valid https://colab.research.google.com/... link first.");
+  localStorage.setItem("sakib_colab_url", url);
+  $("#btnOpenColab").href = url;
+  $("#btnOpenColab").textContent = "🚀 Launch My Saved Colab AI";
+  window.open(url, "_blank", "noopener");
+};
+
+/* 4. Animated Dropdowns */
+const ddState = { ddEnhance: "photo", ddFmt: "jpg", ddQual: "0.95" };
+function closeAllDD(except) {
+  $$(".eco-dd.open").forEach(el => { if (el !== except) el.classList.remove("open"); });
+}
+$$(".eco-dd").forEach(dd => {
+  const btn = dd.querySelector(".eco-dd-btn");
+  const lbl = dd.querySelector(".eco-dd-lbl");
+  btn.onclick = e => {
+    e.stopPropagation();
+    const wasOpen = dd.classList.contains("open");
+    closeAllDD(dd);
+    dd.classList.toggle("open", !wasOpen);
+  };
+  dd.querySelectorAll(".eco-dd-opt").forEach(opt => {
+    opt.onclick = e => {
+      e.stopPropagation();
+      dd.querySelectorAll(".eco-dd-opt").forEach(o => {
+        o.classList.remove("on");
+        if (o.lastElementChild) o.lastElementChild.textContent = "";
+      });
+      opt.classList.add("on");
+      if (opt.lastElementChild) opt.lastElementChild.textContent = "✓";
+      lbl.textContent = opt.querySelector("span")?.textContent || opt.textContent;
+      ddState[dd.id] = opt.dataset.val;
+      dd.classList.remove("open");
+    };
+  });
+});
+document.addEventListener("click", () => closeAllDD());
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeAllDD(); });
+
+/* 5. Single / Batch Switcher */
+let isBatch = false;
+function setWorkMode(batch) {
+  isBatch = batch;
+  $("#modeSingle").classList.toggle("on", !batch);
+  $("#modeBatch").classList.toggle("on", batch);
+  $("#fileInput").multiple = batch;
+  $("#dropTitle").textContent = batch ? "Click or Drop Multiple Images" : "Click or Drop 1 Image";
+  $("#dropSub").textContent = batch ? "Batch queue • Zero-hang background processing" : "JPG, PNG, WebP • Super fast, zero hang on mobile";
+  $("#singleActions").style.display = batch ? "none" : "block";
+  $("#batchActions").style.display = batch ? "grid" : "none";
+  $("#queueList").classList.toggle("on", batch && items.length > 0);
+  $("#btnRun").querySelector("span").textContent = batch ? "⚡ Upscale All" : "⚡ Upscale Now";
+}
+$("#modeSingle").onclick = () => setWorkMode(false);
+$("#modeBatch").onclick = () => setWorkMode(true);
+
+/* 6. Scale Pills */
+let scaleCfg = { mode: "scale", val: 3 };
+$$("#scalePills .pill").forEach(btn => {
+  btn.onclick = () => {
+    $$("#scalePills .pill").forEach(b => b.classList.remove("on"));
+    btn.classList.add("on");
+    scaleCfg = { mode: btn.dataset.mode, val: parseFloat(btn.dataset.val) };
+  };
+});
+
+/* 7. Inline Background Web Worker (Zero Main-Thread Hang!) */
+const workerCode = `
+self.onmessage = function(e) {
+  const { id, buf, w, h, sharpAmt, clarityAmt, denoiseAmt } = e.data;
+  const data = new Uint8ClampedArray(buf);
+  const n = w * h;
+
+  // Optional fast edge-preserving denoise on flat areas
+  if (denoiseAmt > 0) {
+    const mix = Math.min(0.35, denoiseAmt * 0.35);
+    const copy = new Uint8ClampedArray(data);
+    const stride = w * 4;
+    for (let y = 1; y < h - 1; y++) {
+      let idx = (y * w + 1) * 4;
+      for (let x = 1; x < w - 1; x++, idx += 4) {
+        const r = copy[idx], g = copy[idx + 1], b = copy[idx + 2];
+        const ar = (copy[idx - 4] + copy[idx + 4] + copy[idx - stride] + copy[idx + stride]) * 0.25;
+        const ag = (copy[idx - 3] + copy[idx + 5] + copy[idx - stride + 1] + copy[idx + stride + 1]) * 0.25;
+        const ab = (copy[idx - 2] + copy[idx + 6] + copy[idx - stride + 2] + copy[idx + stride + 2]) * 0.25;
+        if (Math.abs(r - ar) + Math.abs(g - ag) + Math.abs(b - ab) < 42) {
+          data[idx] = r + (ar - r) * mix;
+          data[idx + 1] = g + (ag - g) * mix;
+          data[idx + 2] = b + (ab - b) * mix;
+        }
+      }
+    }
+  }
+
+  // Fast Luminance-Only Unsharp Mask + Clarity (prevents color fringing!)
+  if (sharpAmt > 0 || clarityAmt > 0) {
+    const lum = new Float32Array(n);
+    for (let i = 0, p = 0; i < n; i++, p += 4) {
+      lum[i] = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+    }
+    const tmp = new Float32Array(n);
+    for (let y = 0; y < h; y++) {
+      const row = y * w;
+      tmp[row] = lum[row];
+      for (let x = 1; x < w - 1; x++) {
+        const i = row + x;
+        tmp[i] = (lum[i - 1] + 2 * lum[i] + lum[i + 1]) * 0.25;
+      }
+      tmp[row + w - 1] = lum[row + w - 1];
+    }
+    const gain = sharpAmt * 1.45;
+    const cGain = clarityAmt * 0.22;
+    for (let y = 1; y < h - 1; y++) {
+      const row = y * w;
+      for (let x = 1; x < w - 1; x++) {
+        const i = row + x;
+        const blur = (tmp[i - w] + 2 * tmp[i] + tmp[i + w]) * 0.25;
+        let delta = (lum[i] - blur) * gain;
+        if (delta > 34) delta = 34;
+        else if (delta < -34) delta = -34;
+        if (cGain > 0) {
+          const norm = lum[i] / 255;
+          delta += Math.sin(norm * Math.PI * 2) * (-12 * cGain);
+        }
+        const p = i * 4;
+        data[p] += delta;
+        data[p + 1] += delta;
+        data[p + 2] += delta;
+      }
+    }
+  }
+  self.postMessage({ id, buf: data.buffer }, [data.buffer]);
+};
+`;
+const workerUrl = URL.createObjectURL(new Blob([workerCode], { type: "application/javascript" }));
+const worker = new Worker(workerUrl);
+const pendingJobs = new Map();
+worker.onmessage = e => {
+  const res = pendingJobs.get(e.data.id);
+  if (res) { pendingJobs.delete(e.data.id); res(e.data.buf); }
+};
+let jobSeq = 0;
+function runPixelWorker(imgData, sharpAmt, clarityAmt, denoiseAmt) {
+  return new Promise(resolve => {
+    const id = ++jobSeq;
+    pendingJobs.set(id, resolve);
+    const buf = imgData.data.buffer;
+    worker.postMessage({ id, buf, w: imgData.width, h: imgData.height, sharpAmt, clarityAmt, denoiseAmt }, [buf]);
+  });
+}
+
+/* 8. Upload & Queue */
+const items = [];
+let activeIdx = -1;
+let zoomLevel = 0;
+
+const dz = $("#dropZone"), fi = $("#fileInput");
+dz.onclick = () => fi.click();
+dz.ondragover = e => { e.preventDefault(); dz.classList.add("drag"); };
+dz.ondragleave = () => dz.classList.remove("drag");
+dz.ondrop = e => { e.preventDefault(); dz.classList.remove("drag"); addFiles(e.dataTransfer.files); };
+fi.onchange = () => { addFiles(fi.files); fi.value = ""; };
+
+function clearAllItems() {
+  items.forEach(it => { URL.revokeObjectURL(it.origUrl); if (it.outUrl) URL.revokeObjectURL(it.outUrl); });
+  items.length = 0;
+  activeIdx = -1;
+}
+
+function addFiles(fileList) {
+  let arr = [...fileList].filter(f => f.type.startsWith("image/"));
+  if (!arr.length) return;
+  if (!isBatch) {
+    clearAllItems();
+    arr = [arr[0]];
+  }
+  let loaded = 0;
+  const startIdx = items.length;
+  arr.forEach(file => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      items.push({
+        id: Math.random().toString(36).slice(2),
+        name: file.name,
+        img,
+        origUrl: url,
+        origW: img.naturalWidth || img.width,
+        origH: img.naturalHeight || img.height,
+        outBlob: null,
+        outUrl: null,
+        outW: 0,
+        outH: 0,
+        ms: 0,
+        status: "queued"
+      });
+      loaded++;
+      if (loaded === arr.length) {
+        activeIdx = isBatch ? Math.max(0, startIdx) : 0;
+        renderQueue();
+        selectItem(activeIdx);
+        processQueue();
+      }
+    };
+    img.src = url;
+  });
+}
+
+/* 9. Mobile-Safe Dimensions + Progressive Scaling + Worker Sharpening */
+const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+function calcTargetSize(w, h) {
+  let outW, outH;
+  if (scaleCfg.mode === "scale") {
+    outW = Math.round(w * scaleCfg.val);
+    outH = Math.round(h * scaleCfg.val);
+  } else {
+    const targetPixels = scaleCfg.val * 1_000_000;
+    const factor = Math.max(1, Math.sqrt(targetPixels / Math.max(1, w * h)));
+    outW = Math.round(w * factor);
+    outH = Math.round(h * factor);
+  }
+  // Safe browser & mobile canvas ceiling so phones never crash
+  const MAX_SIDE = IS_MOBILE ? 4096 : 8192;
+  const MAX_PX = IS_MOBILE ? 16_000_000 : 48_000_000;
+  if (outW > MAX_SIDE || outH > MAX_SIDE) {
+    const s = MAX_SIDE / Math.max(outW, outH);
+    outW = Math.round(outW * s);
+    outH = Math.round(outH * s);
+  }
+  if (outW * outH > MAX_PX) {
+    const s = Math.sqrt(MAX_PX / (outW * outH));
+    outW = Math.round(outW * s);
+    outH = Math.round(outH * s);
+  }
+  return [Math.max(1, outW), Math.max(1, outH)];
+}
+
+async function upscaleImageFast(img, outW, outH, mode) {
+  const srcW = img.naturalWidth || img.width;
+  const srcH = img.naturalHeight || img.height;
+
+  // Progressive 2x steps for cleaner edges
+  let cur = document.createElement("canvas");
+  let cw = srcW, ch = srcH;
+  cur.width = cw; cur.height = ch;
+  let cctx = cur.getContext("2d");
+  cctx.imageSmoothingEnabled = true;
+  cctx.imageSmoothingQuality = "high";
+  cctx.drawImage(img, 0, 0, cw, ch);
+
+  while (cw * 2 < outW && ch * 2 < outH) {
+    const nw = cw * 2, nh = ch * 2;
+    const nxt = document.createElement("canvas");
+    nxt.width = nw; nxt.height = nh;
+    const nctx = nxt.getContext("2d");
+    nctx.imageSmoothingEnabled = true;
+    nctx.imageSmoothingQuality = "high";
+    nctx.drawImage(cur, 0, 0, nw, nh);
+    cur.width = 0; cur.height = 0; // free memory immediately
+    cur = nxt; cw = nw; ch = nh;
+    await new Promise(r => requestAnimationFrame(r));
+  }
+
+  const out = document.createElement("canvas");
+  out.width = outW; out.height = outH;
+  const octx = out.getContext("2d", { willReadFrequently: true });
+  octx.imageSmoothingEnabled = true;
+  octx.imageSmoothingQuality = "high";
+  octx.drawImage(cur, 0, 0, outW, outH);
+  cur.width = 0; cur.height = 0;
+
+  // Run pixel sharpening inside background Web Worker (non-blocking!)
+  const presets = {
+    photo: { sharp: 0.44, clarity: 0.18, denoise: 0.14 },
+    vector: { sharp: 0.62, clarity: 0.24, denoise: 0.22 },
+    soft: { sharp: 0.24, clarity: 0.10, denoise: 0.20 }
+  };
+  const cfg = presets[mode] || presets.photo;
+  const imgData = octx.getImageData(0, 0, outW, outH);
+  const processedBuf = await runPixelWorker(imgData, cfg.sharp, cfg.clarity, cfg.denoise);
+  octx.putImageData(new ImageData(new Uint8ClampedArray(processedBuf), outW, outH), 0, 0);
+  return out;
+}
+
+/* 10. 300 DPI + CRC32 */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(bytes) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+async function embed300Dpi(blob, fmt) {
+  const u8 = new Uint8Array(await blob.arrayBuffer());
+  if (fmt === "jpg" && u8.length > 20 && u8[0] === 0xff && u8[1] === 0xd8) {
+    if (u8[2] === 0xff && u8[3] === 0xe0 && u8[6] === 0x4a && u8[7] === 0x46 && u8[8] === 0x49 && u8[9] === 0x46) {
+      u8[13] = 1; u8[14] = 1; u8[15] = 44; u8[16] = 1; u8[17] = 44;
+      return new Blob([u8], { type: "image/jpeg" });
+    }
+  } else if (fmt === "png" && u8.length > 33 && u8[0] === 0x89 && u8[1] === 0x50) {
+    const phys = new Uint8Array(21);
+    const dv = new DataView(phys.buffer);
+    dv.setUint32(0, 9);
+    phys.set([0x70, 0x48, 0x59, 0x73], 4);
+    dv.setUint32(8, 11811); dv.setUint32(12, 11811);
+    phys[16] = 1;
+    dv.setUint32(17, crc32(phys.subarray(4, 17)));
+    const out = new Uint8Array(u8.length + 21);
+    out.set(u8.subarray(0, 33), 0); out.set(phys, 33); out.set(u8.subarray(33), 54);
+    return new Blob([out], { type: "image/png" });
+  }
+  return blob;
+}
+
+/* 11. Queue Processing */
+async function processQueue() {
+  if (!items.length) return;
+  const btn = $("#btnRun");
+  btn.disabled = true;
+  btn.querySelector("span").textContent = "⏳ Processing...";
+
+  const mode = ddState.ddEnhance;
+  const fmt = ddState.ddFmt;
+  const qual = parseFloat(ddState.ddQual);
+  const dpi300 = $("#chk300").checked;
+  const mime = fmt === "png" ? "image/png" : (fmt === "webp" ? "image/webp" : "image/jpeg");
+
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    it.status = "processing";
+    renderQueue();
+    const t0 = performance.now();
+    const [outW, outH] = calcTargetSize(it.origW, it.origH);
+    const canvas = await upscaleImageFast(it.img, outW, outH, mode);
+    let blob = await new Promise(res => canvas.toBlob(res, mime, qual));
+    canvas.width = 0; canvas.height = 0;
+    if (dpi300) blob = await embed300Dpi(blob, fmt);
+
+    if (it.outUrl) URL.revokeObjectURL(it.outUrl);
+    it.outBlob = blob;
+    it.outUrl = URL.createObjectURL(blob);
+    it.outW = outW; it.outH = outH;
+    it.ms = Math.round(performance.now() - t0);
+    it.ext = fmt;
+    it.status = "done";
+
+    renderQueue();
+    if (i === activeIdx) selectItem(activeIdx);
+  }
+
+  btn.disabled = false;
+  btn.querySelector("span").textContent = isBatch ? "⚡ Upscale All" : "⚡ Upscale Now";
+}
+$("#btnRun").onclick = processQueue;
+
+function renderQueue() {
+  const q = $("#queueList");
+  q.classList.toggle("on", isBatch && items.length > 0);
+  q.innerHTML = items.map((it, i) => `
+    <div class="q-item ${i === activeIdx ? "on" : ""}" data-idx="${i}">
+      <img class="q-thumb" src="${it.outUrl || it.origUrl}" alt="" draggable="false">
+      <div class="q-name">${it.name}</div>
+      <div class="q-meta">
+        <span>${it.status === "done" ? `${it.outW}×${it.outH}` : `${it.origW}×${it.origH}`}</span>
+        <span>${it.status === "done" ? `${it.ms}ms` : it.status}</span>
+      </div>
+    </div>
+  `).join("");
+  $$(".q-item").forEach(el => el.onclick = () => selectItem(parseInt(el.dataset.idx, 10)));
+  const has = items.length > 0;
+  $("#btnRun").disabled = !has;
+  $("#btnClear").disabled = !has;
+  $("#btnZoom").disabled = !has;
+  $("#btnDlZip").disabled = !items.some(x => x.status === "done");
+}
+
+function selectItem(idx) {
+  if (idx < 0 || idx >= items.length) return;
+  activeIdx = idx;
+  const it = items[idx];
+  $("#emptyState").style.display = "none";
+  $("#cmpWrap").classList.add("on");
+  $("#imgBefore").src = it.origUrl;
+  $("#imgAfter").src = it.outUrl || it.origUrl;
+  const done = !!it.outBlob;
+  $("#btnDlSingle").disabled = !done;
+  $("#btnDlOne").disabled = !done;
+
+  const mp = it.outW ? ((it.outW * it.outH) / 1_000_000).toFixed(1) : ((it.origW * it.origH) / 1_000_000).toFixed(1);
+  $("#statsBar").innerHTML = it.status === "done"
+    ? `<span class="badge">${it.origW}×${it.origH} → ${it.outW}×${it.outH}</span>
+       <span class="badge ok">${mp} MP • ${it.ms} ms ⚡</span>
+       <span class="badge">${(it.outBlob.size / 1024).toFixed(0)} KB</span>`
+    : `<span class="badge">${it.origW}×${it.origH} • Queued</span>`;
+  renderQueue();
+}
+
+/* 12. Before/After Slider (Never Grabs Image) */
+let dragging = false;
+const setSplit = clientX => {
+  const rect = $("#cmpWrap").getBoundingClientRect();
+  if (!rect.width) return;
+  const pct = Math.max(2, Math.min(98, ((clientX - rect.left) / rect.width) * 100));
+  $("#imgBefore").style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+  $("#cmpDivider").style.left = pct + "%";
+};
+$("#compareBox").addEventListener("dragstart", e => e.preventDefault());
+$("#compareBox").addEventListener("pointerdown", e => {
+  if (!$("#cmpWrap").classList.contains("on")) return;
+  e.preventDefault(); dragging = true; setSplit(e.clientX);
+});
+window.addEventListener("pointermove", e => { if (dragging) { e.preventDefault(); setSplit(e.clientX); } });
+window.addEventListener("pointerup", () => dragging = false);
+window.addEventListener("pointercancel", () => dragging = false);
+
+$("#btnZoom").onclick = () => {
+  zoomLevel = (zoomLevel + 1) % 3;
+  $("#cmpWrap").classList.toggle("zoom2", zoomLevel === 1);
+  $("#cmpWrap").classList.toggle("zoom3", zoomLevel === 2);
+  $("#btnZoom").textContent = zoomLevel === 0 ? "🔍 Zoom (1×)" : (zoomLevel === 1 ? "🔍 Detail (2×)" : "🖼️ Fit View");
+};
+
+$("#btnClear").onclick = () => {
+  clearAllItems();
+  $("#cmpWrap").classList.remove("on");
+  $("#emptyState").style.display = "block";
+  $("#statsBar").innerHTML = `<span class="badge">Ready • Instant Mobile-Safe Engine</span>`;
+  $("#btnDlSingle").disabled = true; $("#btnDlOne").disabled = true; $("#btnDlZip").disabled = true;
+  renderQueue();
+};
+
+/* 13. Downloads */
+function triggerDownload(blob, filename) {
+  const a = document.createElement("a");
+  const u = URL.createObjectURL(blob);
+  a.href = u; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 2000);
+}
+function downloadCurrent() {
+  const it = items[activeIdx];
+  if (!it || !it.outBlob) return;
+  const stem = it.name.replace(/\.[^.]+$/, "");
+  triggerDownload(it.outBlob, `${stem}_${it.outW}x${it.outH}.${it.ext || "jpg"}`);
+}
+$("#btnDlSingle").onclick = downloadCurrent;
+$("#btnDlOne").onclick = downloadCurrent;
+
+$("#btnDlZip").onclick = async () => {
+  const done = items.filter(x => x.outBlob);
+  if (!done.length) return;
+  const files = [], used = new Set();
+  for (let i = 0; i < done.length; i++) {
+    const it = done[i];
+    const stem = it.name.replace(/\.[^.]+$/, "");
+    let fname = `${stem}_${it.outW}x${it.outH}.${it.ext || "jpg"}`;
+    if (used.has(fname)) fname = `${stem}_${i + 1}_${it.outW}x${it.outH}.${it.ext || "jpg"}`;
+    used.add(fname);
+    files.push({ name: fname, data: new Uint8Array(await it.outBlob.arrayBuffer()) });
+  }
+  triggerDownload(buildZipBlob(files), "sakib_upscaled_batch.zip");
+};
+
+function buildZipBlob(entries) {
+  const enc = new TextEncoder();
+  const localParts = [], centralParts = [];
+  let offset = 0;
+  for (const e of entries) {
+    const nameBytes = enc.encode(e.name);
+    const crc = crc32(e.data);
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const ldv = new DataView(lh.buffer);
+    ldv.setUint32(0, 0x04034b50, true); ldv.setUint16(4, 20, true); ldv.setUint16(8, 0, true);
+    ldv.setUint32(14, crc, true); ldv.setUint32(18, e.data.length, true); ldv.setUint32(22, e.data.length, true);
+    ldv.setUint16(26, nameBytes.length, true); lh.set(nameBytes, 30);
+    localParts.push(lh, e.data);
+
+    const ch = new Uint8Array(46 + nameBytes.length);
+    const cdv = new DataView(ch.buffer);
+    cdv.setUint32(0, 0x02014b50, true); cdv.setUint16(4, 20, true); cdv.setUint16(6, 20, true);
+    cdv.setUint32(16, crc, true); cdv.setUint32(20, e.data.length, true); cdv.setUint32(24, e.data.length, true);
+    cdv.setUint16(28, nameBytes.length, true); cdv.setUint32(42, offset, true); ch.set(nameBytes, 46);
+    centralParts.push(ch);
+    offset += lh.length + e.data.length;
+  }
+  const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+  const eocd = new Uint8Array(22);
+  const edv = new DataView(eocd.buffer);
+  edv.setUint32(0, 0x06054b50, true); edv.setUint16(8, entries.length, true); edv.setUint16(10, entries.length, true);
+  edv.setUint32(12, centralSize, true); edv.setUint32(16, offset, true);
+  return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
+}
+</script>
+</body>
+</html>
