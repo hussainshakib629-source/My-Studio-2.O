@@ -224,19 +224,19 @@ html:fullscreen,html:fullscreen body,html:fullscreen #app{width:100%!important;h
 #app.in-tool .ib{border-color:rgba(255,255,255,.16);background:#131e38;color:#f8fafc}
 #app.in-tool .ib:hover{border-color:var(--tool-c1);color:#ffe59e}
 #app.in-tool .ib.on{border-color:#f5b841;background:rgba(245,184,65,.2);color:#ffe59e}
-#bRot,#mRot{display:none}
-html.can-rot #bRot,html.can-rot #mRot{display:grid}
-#bRot.on,#mRot.on{background:var(--eco-primary);color:#fff;border-color:transparent}
+#bRot,#mRot,#bRotHome{display:none}
+html.can-rot #bRot,html.can-rot #mRot,html.can-rot #bRotHome{display:inline-grid}
+#bRot.on,#mRot.on,#bRotHome.on,#bFsHome.on,#mFs.on,#bFs.on{background:var(--eco-primary);color:#fff;border-color:transparent}
 
 /* ==================== HOMEPAGE HEADER (DESKTOP) ==================== */
 .home-header{
-  display:flex;align-items:center;justify-content:space-between;gap:14px;
-  padding:12px 24px;background:var(--eco-card);border-bottom:1px solid var(--eco-border);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 22px;background:var(--eco-card);border-bottom:1px solid var(--eco-border);
   flex:none;
 }
 #app.in-tool .home-header{display:none}
 .home-search-wrap{
-  position:relative;flex:1;max-width:520px;display:flex;align-items:center;
+  position:relative;flex:1;min-width:180px;max-width:460px;display:flex;align-items:center;
   background:var(--eco-bg);border:1px solid var(--eco-border);border-radius:12px;
   padding:0 12px;height:42px;transition:border-color .18s,box-shadow .18s;
 }
@@ -647,12 +647,27 @@ html[data-home="bento"]:not(.in-tool) .home-hero{background:linear-gradient(135d
 #spToast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* ==================== MOBILE HEADER, LAYOUT & BOTTOM NAV (html.mode-mobile) ==================== */
-.mob-app-hdr{display:none;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--eco-card);border-bottom:1px solid var(--eco-border);flex:none}
-.mob-app-hdr .ml{display:flex;align-items:center;gap:9px;min-width:0}
-.mob-app-hdr .mr{display:flex;align-items:center;gap:6px}
+.mob-app-hdr{display:none;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--eco-card);border-bottom:1px solid var(--eco-border);flex:none}
+.mob-app-hdr .ml{display:flex;align-items:center;gap:8px;min-width:0;flex:1;overflow:hidden;cursor:pointer}
+.mob-app-hdr .ml>div{min-width:0;flex:1;overflow:hidden}
+.mob-app-hdr .mr{display:flex;align-items:center;gap:5px;flex:none}
 .mob-app-hdr .ib{width:34px;height:34px;font-size:14.5px}
+.home-mode-pill{
+  display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 10px;border-radius:10px;
+  border:1px solid var(--eco-secondary);background:var(--eco-sage);color:var(--eco-forest);
+  font-size:11.8px;font-weight:800;white-space:nowrap;flex:none;
+}
+.home-mode-pill:hover{background:var(--eco-primary);border-color:var(--eco-primary);color:#fff}
+@media(max-width:350px){.mob-app-hdr .brand-sub{display:none}.home-mode-pill{padding:0 8px;font-size:11px}}
 
 .mob-inline-search{display:none}
+.mob-quick-strip{display:none;gap:7px;overflow-x:auto;padding:2px 0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.mob-quick-strip::-webkit-scrollbar{display:none}
+.mob-quick-chip{
+  flex:none;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 11px;border-radius:10px;
+  border:1px solid var(--eco-border);background:var(--eco-card);color:var(--eco-text);font-size:11.8px;font-weight:700;white-space:nowrap;
+}
+.mob-quick-chip.on{background:var(--eco-primary);border-color:var(--eco-primary);color:#FFFFFF}
 .mob-cats{display:none;gap:8px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .mob-cats::-webkit-scrollbar{display:none}
 .mcat-pill{
@@ -678,11 +693,18 @@ html[data-home="bento"]:not(.in-tool) .home-hero{background:linear-gradient(135d
 .mnav-btn.on{background:var(--eco-sage);color:var(--eco-primary)}
 #app.in-tool ~ #mobNav{display:none!important}
 
+/* Pure PC stays PC; Touch devices support BOTH Mobile & Fullscreen PC Desktop UI */
 html:not(.sp-touch) #bModeSw,
+html:not(.sp-touch) #bModeTool,
 html:not(.sp-touch) #setModeRow{display:none!important}
 html.sp-touch.mode-desktop,
-html.sp-touch.mode-desktop body{overflow-x:auto!important;height:100%!important;min-height:100dvh!important}
-html.sp-touch.mode-desktop #app{min-width:1160px;height:100%!important;min-height:100dvh!important}
+html.sp-touch.mode-desktop body:not(.sp-vrot){
+  max-width:none!important;min-width:1200px!important;width:100%!important;
+  height:100%!important;min-height:100dvh!important;overflow-x:auto!important;overflow-y:hidden!important;
+}
+html.sp-touch.mode-desktop #app{min-width:1200px!important;width:100%!important;height:100%!important;min-height:100dvh!important}
+html.sp-touch.mode-desktop .home-hdr-brandpill{display:none!important}
+@media(max-width:1200px){.home-hdr-brandpill{display:none}}
 @media(max-width:960px){
   html:not(.sp-touch).mode-desktop #app{grid-template-columns:72px minmax(0,1fr)}
   html:not(.sp-touch).mode-desktop .brand-txt,
@@ -708,11 +730,15 @@ html.mode-mobile #side{
 html.mode-mobile #side.open{transform:none!important;pointer-events:auto!important}
 html.mode-mobile #app:not(.in-tool) .mob-app-hdr{display:flex}
 html.mode-mobile .home-header{display:none!important}
-html.mode-mobile .mob-inline-search{display:flex}
+html.mode-mobile .mob-inline-search{display:flex;max-width:none}
+html.mode-mobile .mob-quick-strip{display:flex}
 html.mode-mobile .mob-cats{display:flex}
 html.mode-mobile #mobNav{display:grid}
+html.mode-mobile #bar{padding:5px 8px;padding-top:calc(5px + env(safe-area-inset-top,0px));gap:4px}
+html.mode-mobile #bar .ib{width:31px;height:31px;font-size:13.5px;border-radius:9px}
+@media(max-width:560px){html.mode-mobile #bar #bNew,html.mode-mobile #bar #bKey{display:none}}
 html.mode-mobile #home{padding:12px 12px calc(86px + env(safe-area-inset-bottom,0px))!important}
-html.mode-mobile .home-container{gap:15px}
+html.mode-mobile .home-container{gap:14px}
 html.mode-mobile .home-hero{grid-template-columns:1fr;padding:18px 16px;gap:12px}
 html.mode-mobile .home-hero h1{font-size:23px}
 html.mode-mobile .home-hero-sub{font-size:13.5px}
@@ -730,7 +756,7 @@ html.mode-mobile .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 html.mode-mobile .card{border-radius:13px}
 html.mode-mobile .card .cacts{top:5px;right:5px}
 html.mode-mobile .card .pk{display:none}
-html.mode-mobile .card .fv{width:24px;height:24px;font-size:11px}
+html.mode-mobile .card .fv{width:28px;height:28px;font-size:12px}
 html.mode-mobile .card .badges{display:none}
 html.mode-mobile .card .cbody{padding:8px 9px 10px;gap:3px}
 html.mode-mobile .card .cbody b{font-size:12px}
@@ -851,7 +877,9 @@ html.glass-ui:not(.in-tool) #home:not(.list-view) .card .art{
 html.glass-ui:not(.in-tool) #home:not(.list-view) .card .cbody{padding:10px 8px 6px!important}
 html.glass-ui:not(.in-tool) .home-search-wrap,
 html.glass-ui:not(.in-tool) .home-theme-pill:not(.on),
-html.glass-ui:not(.in-tool) .home-hdr-actions .ib,
+html.glass-ui:not(.in-tool) .home-mode-pill,
+html.glass-ui:not(.in-tool) .mob-quick-chip:not(.on),
+html.glass-ui:not(.in-tool) .home-hdr-actions .ib:not(.on),
 html.glass-ui:not(.in-tool) .mob-app-hdr .ib:not(.on),
 html.glass-ui:not(.in-tool) .home-btn-sec,
 html.glass-ui:not(.in-tool) .fpill:not(.on),
@@ -1017,7 +1045,9 @@ html.glass-ui[data-home="glass"]:not(.in-tool) #home:not(.list-view) .card .cbod
 html.glass-ui[data-home="bento"]:not(.in-tool) #home:not(.list-view) .card .cbody{padding:10px 8px 6px!important}
 html.glass-ui[data-home="forest"]:not(.in-tool) .home-search-wrap,
 html.glass-ui[data-home="forest"]:not(.in-tool) .home-theme-pill:not(.on),
-html.glass-ui[data-home="forest"]:not(.in-tool) .home-hdr-actions .ib,
+html.glass-ui[data-home="forest"]:not(.in-tool) .home-mode-pill,
+html.glass-ui[data-home="forest"]:not(.in-tool) .mob-quick-chip:not(.on),
+html.glass-ui[data-home="forest"]:not(.in-tool) .home-hdr-actions .ib:not(.on),
 html.glass-ui[data-home="forest"]:not(.in-tool) .mob-app-hdr .ib:not(.on),
 html.glass-ui[data-home="forest"]:not(.in-tool) .home-btn-sec,
 html.glass-ui[data-home="forest"]:not(.in-tool) .fpill:not(.on),
@@ -1029,19 +1059,25 @@ html.glass-ui[data-home="forest"]:not(.in-tool) .sf button,
 html.glass-ui[data-home="forest"]:not(.in-tool) .soc a,
 html.glass-ui[data-home="dark"]:not(.in-tool) .home-search-wrap,
 html.glass-ui[data-home="dark"]:not(.in-tool) .home-theme-pill:not(.on),
-html.glass-ui[data-home="dark"]:not(.in-tool) .home-hdr-actions .ib,
+html.glass-ui[data-home="dark"]:not(.in-tool) .home-mode-pill,
+html.glass-ui[data-home="dark"]:not(.in-tool) .mob-quick-chip:not(.on),
+html.glass-ui[data-home="dark"]:not(.in-tool) .home-hdr-actions .ib:not(.on),
 html.glass-ui[data-home="dark"]:not(.in-tool) .home-btn-sec,
 html.glass-ui[data-home="dark"]:not(.in-tool) .fpill:not(.on),
 html.glass-ui[data-home="dark"]:not(.in-tool) .sh-all,
 html.glass-ui[data-home="glass"]:not(.in-tool) .home-search-wrap,
 html.glass-ui[data-home="glass"]:not(.in-tool) .home-theme-pill:not(.on),
-html.glass-ui[data-home="glass"]:not(.in-tool) .home-hdr-actions .ib,
+html.glass-ui[data-home="glass"]:not(.in-tool) .home-mode-pill,
+html.glass-ui[data-home="glass"]:not(.in-tool) .mob-quick-chip:not(.on),
+html.glass-ui[data-home="glass"]:not(.in-tool) .home-hdr-actions .ib:not(.on),
 html.glass-ui[data-home="glass"]:not(.in-tool) .home-btn-sec,
 html.glass-ui[data-home="glass"]:not(.in-tool) .fpill:not(.on),
 html.glass-ui[data-home="glass"]:not(.in-tool) .sh-all,
 html.glass-ui[data-home="bento"]:not(.in-tool) .home-search-wrap,
 html.glass-ui[data-home="bento"]:not(.in-tool) .home-theme-pill:not(.on),
-html.glass-ui[data-home="bento"]:not(.in-tool) .home-hdr-actions .ib,
+html.glass-ui[data-home="bento"]:not(.in-tool) .home-mode-pill,
+html.glass-ui[data-home="bento"]:not(.in-tool) .mob-quick-chip:not(.on),
+html.glass-ui[data-home="bento"]:not(.in-tool) .home-hdr-actions .ib:not(.on),
 html.glass-ui[data-home="bento"]:not(.in-tool) .home-btn-sec,
 html.glass-ui[data-home="bento"]:not(.in-tool) .fpill:not(.on),
 html.glass-ui[data-home="bento"]:not(.in-tool) .sh-all{
@@ -1187,11 +1223,8 @@ html.mode-mobile .home-car-slide{flex:0 0 86%;min-width:240px}
         </div>
       </div>
       <div class="mr">
-        <button type="button" class="ib home-glass-btn" id="mGlass" title="Toggle Glassmorphism UI" aria-label="Toggle Glass UI" aria-pressed="false">🔮</button>
-        <button type="button" class="ib" id="mTheme" title="Toggle Eco Light / Deep Forest" aria-label="Toggle Theme">🌿</button>
-        <button type="button" class="ib" id="mModeSw" title="Switch Desktop / Mobile View" aria-label="Switch View">💻</button>
-        <button type="button" class="ib" id="mFs" title="Fullscreen Portrait (Mobile)" aria-label="Fullscreen">⛶</button>
-        <button type="button" class="ib" id="mRot" title="Auto-Rotate Landscape" aria-label="Rotate">🔄</button>
+        <button type="button" class="home-mode-pill" id="mModeSw" title="Switch to Fullscreen PC Desktop Version" aria-label="Switch to PC Version">💻 PC</button>
+        <button type="button" class="ib" id="mFs" title="Fullscreen Mode" aria-label="Fullscreen">⛶</button>
         <button type="button" class="ib" id="mMenu" title="Open Menu" aria-label="Menu">☰</button>
       </div>
     </header>
@@ -1207,8 +1240,10 @@ html.mode-mobile .home-car-slide{flex:0 0 86%;min-width:240px}
       <div class="home-hdr-actions">
         <button type="button" class="home-theme-pill home-glass-btn" id="bGlass" title="Apply Frosted Glass UI over current theme" aria-pressed="false">🔮 Glass Off</button>
         <button type="button" class="home-theme-pill" id="bTheme" title="Switch Eco Light / Deep Forest Dark">🌿 Eco Minimal</button>
+        <button type="button" class="home-mode-pill" id="bModeSw" title="Switch back to Mobile App UI" aria-label="Switch to Mobile View">📱 Mobile</button>
         <button type="button" class="ib" id="bView" title="Toggle Grid / Compact List" aria-label="Toggle Grid or List">⊞</button>
-        <button type="button" class="ib" id="bModeSw" title="Switch Mobile / Desktop View" aria-label="Switch Device View">📱</button>
+        <button type="button" class="ib" id="bFsHome" title="Fullscreen (Alt+F)" aria-label="Toggle Fullscreen">⛶</button>
+        <button type="button" class="ib" id="bRotHome" title="Auto-Rotate Landscape (Mobile)" aria-label="Auto-Rotate Landscape">🔄</button>
         <button type="button" class="ib" id="bKeyH" title="Keyboard Shortcuts (Shift+?)" aria-label="Keyboard Shortcuts">⌨️</button>
         <button type="button" class="ib" id="bSetTop" title="Theme &amp; Workspace Settings" aria-label="Settings">⚙️</button>
         <span class="home-hdr-brandpill" id="bHdrCount">🌿 76 Tools</span>
@@ -1220,6 +1255,7 @@ html.mode-mobile .home-car-slide{flex:0 0 86%;min-width:240px}
       <button type="button" class="ib" id="menu" aria-label="Menu" title="Menu (Alt+M)">☰</button>
       <button type="button" class="ib" id="bHm" aria-label="Home" title="Home (Alt+H)">🏠</button>
       <div class="ti" id="ttl">Sakib Studio Pro</div>
+      <button type="button" class="ib" id="bModeTool" title="Switch Mobile / Fullscreen PC Version" aria-label="Switch Mobile or PC Version">💻</button>
       <button type="button" class="ib" id="bFav" title="Favorite">☆</button>
       <button type="button" class="ib" id="bRe" title="Reload tool">↻</button>
       <button type="button" class="ib" id="bNew" title="Open in new tab">↗</button>
@@ -1236,6 +1272,14 @@ html.mode-mobile .home-car-slide{flex:0 0 86%;min-width:240px}
           <span class="home-search-ico" aria-hidden="true">🔍</span>
           <input id="mobSearch" class="home-search-input" type="search" placeholder="Search tools, categories, SVG, 4K…" autocomplete="off" aria-label="Search tools on mobile">
           <button type="button" id="mobSearchClr" class="home-search-clear" aria-label="Clear mobile search">✕</button>
+        </div>
+        <!-- Mobile Quick Utility Pills -->
+        <div class="mob-quick-strip" aria-label="Quick Mobile Controls">
+          <button type="button" class="mob-quick-chip home-glass-btn" id="mGlass" aria-pressed="false">🔮 Glass</button>
+          <button type="button" class="mob-quick-chip" id="mTheme">🌿 Theme</button>
+          <button type="button" class="mob-quick-chip" id="mRot">🔄 Landscape</button>
+          <button type="button" class="mob-quick-chip" id="mView">⊞ View</button>
+          <button type="button" class="mob-quick-chip" id="mSpot">🔍 Quick Find</button>
         </div>
         <div id="hb"></div>
       </div>
@@ -1387,29 +1431,45 @@ let UI_MODE=RAW_IS_MOBILE?(LS.get("hub_uimode")||"mobile"):"desktop";
 function syncViewportMeta(){
   const vp=document.querySelector('meta[name="viewport"]');if(!vp)return;
   if(RAW_IS_MOBILE&&UI_MODE==="desktop"){
-    vp.content="width=1160,maximum-scale=5,user-scalable=yes,viewport-fit=cover";
+    vp.content="width=1280,minimum-scale=0.2,maximum-scale=5,user-scalable=yes,viewport-fit=cover";
   }else{
     vp.content="width=device-width,initial-scale=1,viewport-fit=cover";
   }
+}
+function enterFullscreenSafe(){
+  try{
+    const e=document.documentElement;
+    if(!document.fullscreenElement&&!document.webkitFullscreenElement&&(e.requestFullscreen||e.webkitRequestFullscreen)){
+      const p=(e.requestFullscreen||e.webkitRequestFullscreen).call(e,{navigationUI:"hide"});
+      if(p&&p.catch)p.catch(()=>{});
+    }
+  }catch(err){}
 }
 function applyUIMode(m){
   UI_MODE=RAW_IS_MOBILE?(m==="desktop"?"desktop":"mobile"):"desktop";
   document.documentElement.classList.toggle("mode-mobile",UI_MODE==="mobile");
   document.documentElement.classList.toggle("mode-desktop",UI_MODE==="desktop");
-  if(Q("#bModeSw"))Q("#bModeSw").textContent=UI_MODE==="mobile"?"💻":"📱";
-  if(Q("#mModeSw"))Q("#mModeSw").textContent=UI_MODE==="mobile"?"💻":"📱";
+  if(Q("#bModeSw"))Q("#bModeSw").textContent=UI_MODE==="mobile"?"💻 PC":"📱 Mobile";
+  if(Q("#mModeSw"))Q("#mModeSw").textContent=UI_MODE==="mobile"?"💻 PC":"📱 Mob";
+  if(Q("#bModeTool"))Q("#bModeTool").textContent=UI_MODE==="mobile"?"💻":"📱";
   if(Q("#setModeBtn"))Q("#setModeBtn").textContent=UI_MODE==="mobile"?"Mobile UI":"PC Desktop UI";
   syncViewportMeta();
   if(RAW_IS_MOBILE)LS.set("hub_uimode",UI_MODE);
+  if(cur){
+    requestAnimationFrame(()=>{open.forEach(fr=>{try{fr.contentWindow&&fr.contentWindow.dispatchEvent(new Event("resize"))}catch(e){}})});
+  }
 }
 applyUIMode(UI_MODE);
 const flipMode=()=>{
   if(!RAW_IS_MOBILE)return;
-  applyUIMode(UI_MODE==="mobile"?"desktop":"mobile");
+  const next=UI_MODE==="mobile"?"desktop":"mobile";
+  applyUIMode(next);
+  if(next==="desktop")enterFullscreenSafe();
   renderHome();renderNav();
-  hToast(UI_MODE==="mobile"?"📱 Mobile App UI active":"💻 PC Desktop UI active");
+  hToast(UI_MODE==="mobile"?"📱 Mobile App UI active":"💻 Fullscreen PC Desktop UI active");
 };
 Q("#bModeSw").onclick=flipMode; Q("#mModeSw").onclick=flipMode;
+if(Q("#bModeTool"))Q("#bModeTool").onclick=flipMode;
 if(Q("#setModeBtn"))Q("#setModeBtn").onclick=flipMode;
 
 /* 2. Desktop Slim Sidebar Toggle */
@@ -1431,7 +1491,7 @@ let GLASS_ON=!!LS.get("hub_glass_ui");
 function syncGlass(){
   document.documentElement.classList.toggle("glass-ui",GLASS_ON);
   if(Q("#bGlass")){Q("#bGlass").textContent=GLASS_ON?"🔮 Glass On":"🔮 Glass Off";Q("#bGlass").classList.toggle("on",GLASS_ON);Q("#bGlass").setAttribute("aria-pressed",GLASS_ON?"true":"false")}
-  if(Q("#mGlass")){Q("#mGlass").classList.toggle("on",GLASS_ON);Q("#mGlass").setAttribute("aria-pressed",GLASS_ON?"true":"false")}
+  if(Q("#mGlass")){Q("#mGlass").textContent=GLASS_ON?"🔮 Glass On":"🔮 Glass";Q("#mGlass").classList.toggle("on",GLASS_ON);Q("#mGlass").setAttribute("aria-pressed",GLASS_ON?"true":"false")}
   if(Q("#setGlassBtn"))Q("#setGlassBtn").textContent=GLASS_ON?"On":"Off";
   LS.set("hub_glass_ui",GLASS_ON);
 }
@@ -1450,7 +1510,7 @@ function applyHomeTheme(t,notify){
   document.documentElement.dataset.home=homeTh;LS.set("hub_home_ui",homeTh);
   const isDark=homeTh==="forest"||homeTh==="dark"||homeTh==="glass"||homeTh==="bento";
   if(Q("#bTheme"))Q("#bTheme").textContent=isDark?"🌲 "+HT_NAMES[homeTh]:"🌿 "+HT_NAMES[homeTh];
-  if(Q("#mTheme"))Q("#mTheme").textContent=isDark?"☀️":"🌿";
+  if(Q("#mTheme"))Q("#mTheme").textContent=isDark?"☀️ Light":"🌲 Dark";
   QA("#setThemes .set-th").forEach(b=>b.classList.toggle("on",b.dataset.th===homeTh));
   syncChrome();
   if(notify)hToast("🎨 Theme: "+HT_NAMES[homeTh]);
@@ -1464,12 +1524,14 @@ if(Q("#setThemes"))Q("#setThemes").onclick=e=>{const b=e.target.closest("[data-t
 function syncListView(){
   Q("#home").classList.toggle("list-view",LIST_VIEW);
   Q("#bView").textContent=LIST_VIEW?"☰":"⊞";
+  if(Q("#mView"))Q("#mView").textContent=LIST_VIEW?"☰ List":"⊞ Grid";
   if(Q("#setListBtn"))Q("#setListBtn").textContent=LIST_VIEW?"Compact List":"Grid View";
   LS.set("hub_list",LIST_VIEW);
 }
 syncListView();
 const toggleListView=()=>{LIST_VIEW=!LIST_VIEW;syncListView()};
 Q("#bView").onclick=toggleListView;
+if(Q("#mView"))Q("#mView").onclick=toggleListView;
 if(Q("#setListBtn"))Q("#setListBtn").onclick=toggleListView;
 
 /* 5. Fast Image Carousel Controller (zero layout thrash, auto-pauses when hidden/in-tool) */
@@ -1500,7 +1562,7 @@ function setupCarousel(){
 /* 6. Mobile-Only Auto-Rotate Landscape Lock */
 let ROT_ON=false;
 async function toggleRotateLandscape(){
-  const b1=Q("#bRot"),b2=Q("#mRot");
+  const bs=[Q("#bRot"),Q("#mRot"),Q("#bRotHome")].filter(Boolean);
   if(!ROT_ON){
     ROT_ON=true;let ok=false;
     try{
@@ -1516,10 +1578,11 @@ async function toggleRotateLandscape(){
     try{if(document.fullscreenElement&&(document.exitFullscreen||document.webkitExitFullscreen))await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}
     hToast("📱 Portrait Mode restored");
   }
-  if(b1)b1.classList.toggle("on",ROT_ON);if(b2)b2.classList.toggle("on",ROT_ON);
+  bs.forEach(b=>b.classList.toggle("on",ROT_ON));
 }
 Q("#bRot").onclick=toggleRotateLandscape; Q("#mRot").onclick=toggleRotateLandscape;
-document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&ROT_ON&&!document.body.classList.contains("sp-vrot")){ROT_ON=false;if(Q("#bRot"))Q("#bRot").classList.remove("on");if(Q("#mRot"))Q("#mRot").classList.remove("on")}});
+if(Q("#bRotHome"))Q("#bRotHome").onclick=toggleRotateLandscape;
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&ROT_ON&&!document.body.classList.contains("sp-vrot")){ROT_ON=false;[Q("#bRot"),Q("#mRot"),Q("#bRotHome")].forEach(b=>b&&b.classList.remove("on"))}});
 
 /* 7. Locked Bespoke Tool Thumbnails */
 const thumbOf=id=>THUMBS[id]||"";
@@ -1612,6 +1675,9 @@ function renderNav(){
   h+=`<button type="button" class="home-nav-btn ${!cur&&NAV_MODE==="recent"?"on":""}" data-nav="recent" title="Recent Tools"><span class="home-nav-l"><i class="home-nav-ico">🕒</i><span class="home-nav-lbl">Recent Tools</span></span><span class="home-nav-cnt">${recCnt}</span></button>`;
   h+=`<div class="home-nav-div"></div>`;
   h+=`<button type="button" class="home-nav-btn" data-nav="settings" title="Settings &amp; Themes"><span class="home-nav-l"><i class="home-nav-ico">⚙️</i><span class="home-nav-lbl">Settings</span></span></button>`;
+  if(RAW_IS_MOBILE){
+    h+=`<button type="button" class="home-nav-btn" data-nav="mode" title="Switch Mobile / PC Desktop Version"><span class="home-nav-l"><i class="home-nav-ico">${UI_MODE==="mobile"?"💻":"📱"}</i><span class="home-nav-lbl">${UI_MODE==="mobile"?"Switch to PC Version":"Switch to Mobile UI"}</span></span></button>`;
+  }
   h+=`<button type="button" class="home-nav-btn" data-nav="help" title="About &amp; Help"><span class="home-nav-l"><i class="home-nav-ico">ℹ️</i><span class="home-nav-lbl">About &amp; Help</span></span></button>`;
   h+=`</div>`;
 
@@ -2058,6 +2124,7 @@ document.addEventListener("click",e=>{
   const nv=e.target.closest("[data-nav]");if(nv){
     const act=nv.dataset.nav;
     if(act==="cats-toggle"){CATS_OPEN=!CATS_OPEN;renderNav();return}
+    if(act==="mode"){closeSide();flipMode();return}
     if(act==="settings"){openSet();return}
     if(act==="help"){closeSide();Q("#hp").classList.add("on");return}
     NAV_MODE=act;SEARCH_Q="";syncSearchUI();
@@ -2111,10 +2178,11 @@ const toggleFullscreen=async()=>{
 };
 Q("#bFs").onclick=toggleFullscreen;
 if(Q("#mFs"))Q("#mFs").onclick=toggleFullscreen;
+if(Q("#bFsHome"))Q("#bFsHome").onclick=toggleFullscreen;
+if(Q("#mSpot"))Q("#mSpot").onclick=openSpot;
 document.addEventListener("fullscreenchange",()=>{
   const fs=!!(document.fullscreenElement||document.webkitFullscreenElement);
-  if(Q("#bFs"))Q("#bFs").classList.toggle("on",fs);
-  if(Q("#mFs"))Q("#mFs").classList.toggle("on",fs);
+  [Q("#bFs"),Q("#mFs"),Q("#bFsHome")].forEach(b=>b&&b.classList.toggle("on",fs));
 });
 
 Q("#bHelp").onclick=()=>{closeSide();Q("#hp").classList.add("on")};
