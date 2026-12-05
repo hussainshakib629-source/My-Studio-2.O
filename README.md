@@ -11,15 +11,16 @@ A free, 100% static, offline-ready creative studio workspace featuring **76 crea
   - **Infographic & Motion Pro v6** (`#t=infomotion`): 150 commercial infographics, 52 motion presets (28 AE Pro + 24 Classic), 15–65 MP SVG/EPS + 2K/4K MP4/MOV/WebM export.
   - **JPG & Vector Studio Pro v2** (`#t=jpgvector2`): 54 abstract & glow styles, 300 DPI JPG/PNG (15–65 MP), zero-mask SVG/EPS, and Adobe Stock metadata batch ZIP export.
 - **Iframe Tool Isolation**: Each tool opens in an isolated sandboxed iframe container, keeping all original controls, shortcuts, themes, and render pipelines intact.
-- **PWA & Offline Ready**: Includes `manifest.webmanifest`, `sw.js` (`studio-pro-eco-v2.0.0`), vector `favicon.svg`, and PNG/maskable app icons.
+- **PWA & Offline Ready**: Includes `manifest.webmanifest`, `sw.js` (`studio-pro-eco-v2.1.0`), vector `favicon.svg`, and PNG/maskable app icons.
 - **Zero Backend Required**: All preferences (favorites, recent tools, theme) stay in browser `localStorage`.
 
-## Folder Structure
+## Folder Structure (Flat Root — Easy Mobile Upload & AI Editing)
 
 ```text
 .
-├── index.html               # Main application shell, Eco Minimal homepage & 76 isolated tools
-├── sw.js                    # Service worker for offline caching (GitHub Pages compatible)
+├── index.html               # Lightweight homepage UI, themes & shell (~140 KB — edit directly with any AI!)
+├── tools-data.js            # All 76 isolated studio tools & thumbnails (leave untouched unless adding tools)
+├── sw.js                    # Service worker for offline caching & live auto-updates
 ├── manifest.webmanifest     # PWA manifest with relative ./ paths
 ├── favicon.svg              # Vector Eco Minimal brand logo icon
 ├── icon-192.png             # 192x192 PWA app icon
@@ -27,6 +28,8 @@ A free, 100% static, offline-ready creative studio workspace featuring **76 crea
 ├── icon-maskable-512.png    # 512x512 maskable PWA app icon
 └── README.md                # Project documentation
 ```
+
+> **Note for AI Editors:** To customize the homepage design, layout, colors, carousel, shortcuts, or mobile/PC toggle, edit **`index.html`** directly (no build step needed). All 76 creative tools are safely isolated inside **`tools-data.js`**.
 
 ## Local Usage
 
@@ -45,7 +48,7 @@ Then open `http://localhost:8080` (or the port shown in your terminal).
 ## GitHub Upload & GitHub Pages Deployment
 
 1. Create a new public (or private) repository on GitHub.
-2. Upload all files from the project root (`index.html`, `sw.js`, `manifest.webmanifest`, `favicon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `README.md`) to the `main` branch.
+2. Upload all 9 flat files from the project root (`index.html`, `tools-data.js`, `sw.js`, `manifest.webmanifest`, `favicon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `README.md`) directly to the `main` branch (no subfolders needed).
 3. Open **Repository Settings → Pages**.
 4. Under **Build and deployment → Source**, choose **Deploy from a branch**.
 5. Select the `main` branch and `/ (root)` folder, then click **Save**.
