@@ -1405,6 +1405,24 @@ html.mode-mobile .home-car-slide{flex:0 0 86%;min-width:240px}
 <script>
 "use strict";
 const Q=s=>document.querySelector(s),QA=s=>[...document.querySelectorAll(s)];
+const SRC_URL={};
+
+/* ============================================================================
+   ADD NEW TOOLS HERE DIRECTLY IN index.html (NO NEED TO EDIT tools-data.js!)
+   - Option A (Recommended): Upload "mytool.html" beside index.html & set url: "mytool.html"
+   - Option B (Single-File Only): Put full HTML string in html: "<!DOCTYPE html>..."
+   - Categories (g): motion | bg | light | fx | elem | pat | ramadan | occasion | christmas | col | ai | stock
+============================================================================ */
+const EXTRA_TOOLS=[
+  // Example: { id:"mytool1", g:"bg", n:"My Tool", s:"Short info", d:"Description", k:"keywords", b:"NEW", c:["#285C45","#75A889"], thumb:"", url:"mytool.html" }
+];
+EXTRA_TOOLS.forEach(t=>{
+  if(!t||!t.id||TOOLS.some(x=>x.id===t.id))return;
+  if(t.html)SRC[t.id]=t.html;
+  else if(t.url)SRC_URL[t.id]=t.url;
+  if(t.thumb)THUMBS[t.id]=t.thumb;
+  TOOLS.push({id:t.id,g:t.g||"bg",i:t.i||"✨",n:t.n||t.id,s:t.s||"",d:t.d||t.s||"",k:t.k||"",b:t.b||"NEW",c:t.c||["#285C45","#75A889"],m:t.m});
+});
 
 const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let favs=LS.get("hub_fav")||[], recents=LS.get("hub_rec")||[];
@@ -1584,8 +1602,14 @@ Q("#bRot").onclick=toggleRotateLandscape; Q("#mRot").onclick=toggleRotateLandsca
 if(Q("#bRotHome"))Q("#bRotHome").onclick=toggleRotateLandscape;
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&ROT_ON&&!document.body.classList.contains("sp-vrot")){ROT_ON=false;[Q("#bRot"),Q("#mRot"),Q("#bRotHome")].forEach(b=>b&&b.classList.remove("on"))}});
 
-/* 7. Locked Bespoke Tool Thumbnails */
-const thumbOf=id=>THUMBS[id]||"";
+/* 7. Locked Bespoke Tool Thumbnails + Fallback SVG for EXTRA_TOOLS */
+const thumbOf=id=>{
+  if(THUMBS[id])return THUMBS[id];
+  const t=byId(id);
+  const c1=(t&&t.c&&t.c[0])||"#285C45",c2=(t&&t.c&&t.c[1])||"#75A889";
+  const lbl=(t?t.n:id).replace(/[<>&"]/g,"").slice(0,22);
+  return "data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 208"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="360" height="208" fill="url(#g)"/><text x="180" y="112" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-weight="800" font-size="22">${lbl}</text></svg>`);
+};
 
 /* 8. Badges & Filtering */
 function toolBadges(t){
@@ -2101,8 +2125,8 @@ function show(id){
       fr.setAttribute("allowfullscreen","");fr.title=t.n;
       Q("#ld").style.display="grid";
       const hd=()=>{Q("#ld").style.display="none"};
-      fr.onload=hd;setTimeout(hd,160);
-      fr.srcdoc=SRC[id];
+      fr.onload=hd;setTimeout(hd,220);
+      if(SRC_URL[id])fr.src=SRC_URL[id];else fr.srcdoc=SRC[id]||"";
       Q("#stage").append(fr);open.set(id,fr);
     }else Q("#ld").style.display="none";
     open.forEach((f,k)=>f.style.display=k===id?"block":"none");
@@ -2164,8 +2188,8 @@ Q("#mBrand").onclick=()=>{ACTIVE_CAT="home";NAV_MODE="home";FMT_FIL="all";SEARCH
 Q("#bHome").onclick=()=>{ACTIVE_CAT="home";NAV_MODE="home";FMT_FIL="all";SEARCH_Q="";syncSearchUI();MOB_TAB="home";syncMobTabs();show(null)};
 Q("#bHm").onclick=()=>show(null);Q("#ttl").onclick=()=>show(null);Q("#fab").onclick=()=>show(null);
 Q("#bFav").onclick=()=>cur&&togFav(cur);
-Q("#bRe").onclick=()=>{const f=open.get(cur);if(f){Q("#ld").style.display="grid";f.srcdoc=SRC[cur]}};
-Q("#bNew").onclick=()=>{if(!cur)return;const u=URL.createObjectURL(new Blob([SRC[cur]],{type:"text/html"}));window.open(u,"_blank")};
+Q("#bRe").onclick=()=>{const f=open.get(cur);if(f){Q("#ld").style.display="grid";if(SRC_URL[cur])f.src=SRC_URL[cur];else f.srcdoc=SRC[cur]||""}};
+Q("#bNew").onclick=()=>{if(!cur)return;if(SRC_URL[cur]){window.open(SRC_URL[cur],"_blank");return}const u=URL.createObjectURL(new Blob([SRC[cur]||""],{type:"text/html"}));window.open(u,"_blank")};
 const toggleFullscreen=async()=>{
   const e=document.documentElement;
   try{

@@ -29,7 +29,10 @@ A free, 100% static, offline-ready creative studio workspace featuring **76 crea
 └── README.md                # Project documentation
 ```
 
-> **Note for AI Editors:** To customize the homepage design, layout, colors, carousel, shortcuts, or mobile/PC toggle, edit **`index.html`** directly (no build step needed). All 76 creative tools are safely isolated inside **`tools-data.js`**.
+> **Note for AI Editors:**
+> - To edit the **homepage UI, layout, colors, themes, carousel, or shortcuts**, edit **`index.html`** directly (~152 KB, no build step needed).
+> - To **add a new tool without touching `tools-data.js`**, add an entry to **`EXTRA_TOOLS`** right inside `index.html` (either inline `html: "..."` for 1-file updates, or `url: "mytool.html"` alongside a new HTML file).
+> - All 76 original tools are safely stored in **`tools-data.js`**.
 
 ## Local Usage
 
